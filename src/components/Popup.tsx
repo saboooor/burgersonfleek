@@ -17,56 +17,46 @@ export default component$(
     types: ('deal' | 'order')[];
     pathname?: string;
   }) => {
-    const prevScrollpos = useSignal(0);
-    const PopupRefBottom = useSignal<HTMLDivElement>();
-    const PopupRefTop = useSignal<HTMLDivElement>();
+    const previousY = useSignal(0);
+    const visible = useSignal(true);
+    const onMenu = pathname?.includes('/menu');
 
     useOnDocument(
       'scroll',
       $(() => {
-        if (!fixed) return;
-
-        if (
-          prevScrollpos.value > window.scrollY &&
-          window.scrollY + 1000 < document.body.scrollHeight
-        ) {
-          if (PopupRefBottom.value) PopupRefBottom.value.style.bottom = '0';
-          if (PopupRefTop.value) PopupRefTop.value.style.top = '0';
-        } else if (window.scrollY > 100) {
-          if (PopupRefBottom.value)
-            PopupRefBottom.value.style.bottom =
-              PopupRefBottom.value.offsetHeight * -1 + 'px';
-          if (PopupRefTop.value)
-            PopupRefTop.value.style.top =
-              PopupRefTop.value.offsetHeight * -2 + 'px';
-        }
-        prevScrollpos.value = window.scrollY;
+        if (!fixed || window.scrollY === previousY.value) return;
+        const y = window.scrollY;
+        visible.value =
+          y <= 100 ||
+          (y < previousY.value && y + 1000 < document.body.scrollHeight);
+        previousY.value = y;
       })
     );
 
     return (
       <>
-        <div
-          class={{
-            'fixed bottom-0 flex w-full flex-col items-center justify-center p-4 pb-18 transition-all sm:pb-4':
-              fixed,
-            'hidden sm:flex': col,
-            flex: !col,
-            ...Class,
-          }}
-          ref={PopupRefBottom}
-        >
-          {types.includes('order') && (
+        {types.includes('order') && (
+          <div
+            inert={fixed && !visible.value}
+            class={{
+              'pointer-events-none fixed inset-x-0 bottom-0 z-20 flex-col items-center justify-center p-4 pb-18 motion-safe:transition-transform sm:pb-4 [@media(max-height:30rem)]:hidden!':
+                fixed,
+              'translate-y-full': fixed && !visible.value,
+              'hidden sm:flex': col,
+              flex: !col,
+              ...Class,
+            }}
+          >
             <div
               class={{
-                'lum-card lum-grad-bg-burger-800/40 text-lum-text! max-w-7xl items-center justify-between gap-2 p-2': true,
+                'lum-card lum-grad-bg-burger-800/40 text-lum-text! pointer-events-auto w-fit max-w-full items-center justify-between gap-2 p-2': true,
                 'flex-row': !col,
                 'font-futura backdrop-blur-md': true,
               }}
             >
               <p
                 class={{
-                  'mx-2 sm:text-xl': true,
+                  'mx-1 text-sm sm:mx-2 sm:text-xl': true,
                   'my-1': col,
                 }}
               >
@@ -87,24 +77,25 @@ export default component$(
                 Online
               </a>
             </div>
-          )}
-        </div>
+          </div>
+        )}
         {types.includes('deal') && (
           <div
             class={{
-              'mt-16': !pathname?.includes('menu'),
-              'mt-30 sm:mt-16': pathname?.includes('menu'),
-              'fixed top-0 flex w-full flex-col items-center justify-center p-4 transition-all':
+              'pointer-events-none sticky top-0 z-20 flex-col items-center justify-center px-4 pb-4 motion-safe:transition-transform [@media(max-height:30rem)]:relative':
                 fixed,
+              'pt-34 lg:pt-20': fixed && onMenu,
+              'pt-20': fixed && !onMenu,
+              '-translate-y-full': fixed && !visible.value,
               'hidden sm:flex': col,
               flex: !col,
               ...Class,
             }}
-            ref={PopupRefTop}
+            inert={fixed && !visible.value}
           >
             <div
               class={{
-                'lum-card lum-btn-p-2 text-lum-text! max-w-7xl items-center justify-between gap-2': true,
+                'lum-card lum-btn-p-2 text-lum-text! pointer-events-auto w-fit max-w-full items-center justify-between gap-2': true,
                 'flex-row': !col,
                 'font-futura backdrop-blur-md': true,
               }}
@@ -112,13 +103,16 @@ export default component$(
               <Citrus size={20} />
               <p
                 class={{
-                  'mx-2 sm:text-xl': true,
+                  'mx-1 text-sm sm:mx-2 sm:text-xl': true,
                   'my-1': col,
                 }}
               >
                 <span class="font-bold">
                   Try out our new Yuzu Fizz!{' '}
-                  <Link href="/menu#drinks" class="text-lum-accent underline">
+                  <Link
+                    href="/menu#drinks"
+                    class="text-lum-accent whitespace-nowrap underline"
+                  >
                     Order now
                   </Link>
                 </span>

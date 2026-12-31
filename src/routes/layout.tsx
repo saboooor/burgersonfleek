@@ -9,8 +9,6 @@ export default component$(() => {
   return (
     <main>
       <Nav />
-      <Slot />
-      <Footer />
       <Popup
         fixed
         pathname={loc.url.pathname}
@@ -19,6 +17,8 @@ export default component$(() => {
           'deal',
         ]}
       />
+      <Slot />
+      <Footer />
     </main>
   );
 });

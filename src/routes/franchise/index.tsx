@@ -68,7 +68,7 @@ const faqs = [
 
 export default component$(() => {
   return (
-    <div class="min-h-svh pt-20">
+    <div class="min-h-svh">
       {/* Hero Section */}
       <section class="relative mx-auto max-w-7xl px-6 py-12 md:py-24">
         <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
@@ -479,7 +479,7 @@ export default component$(() => {
                   </h3>
                   <a
                     href={`mailto:${franchiseEmail}`}
-                    class="font-futura mt-1 text-2xl font-bold text-white"
+                    class="font-futura mt-1 text-lg font-bold wrap-anywhere text-white sm:text-xl md:text-2xl"
                   >
                     {franchiseEmail}
                   </a>
@@ -497,7 +497,7 @@ export default component$(() => {
               </div>
 
               {/* Discovery Process Highlights */}
-              <div class="grid grid-cols-1 gap-6 pt-2 sm:grid-cols-3">
+              <div class="grid grid-cols-1 gap-6 pt-2 md:grid-cols-3">
                 <div class="lum-card flex flex-col gap-2 p-5 backdrop-blur-md">
                   <span class="text-burger-300 font-futura text-xs font-bold tracking-widest uppercase">
                     1. Send Email

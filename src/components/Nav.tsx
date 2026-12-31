@@ -14,6 +14,9 @@ import Icon from './svg/Icon';
 import Halal from './svg/Halal';
 import IconInBag from './svg/IconInBag';
 
+const desktopLink =
+  'lum-btn lum-bg-transparent font-futura hover:text-lum-text lum-btn-p-2 rounded-lum-2 hidden p-2 sm:flex sm:max-lg:px-1 sm:max-lg:text-sm sm:max-lg:[&>svg]:hidden';
+
 export default component$(() => {
   const loc = useLocation();
 
@@ -40,22 +43,13 @@ export default component$(() => {
         </div>
       </Link>
 
-      <Link
-        q:slot="end"
-        href="/menu"
-        class={{
-          'lum-btn lum-bg-transparent font-futura hover:text-lum-text lum-btn-p-2 rounded-lum-2 hidden p-2 sm:flex': true,
-        }}
-        title="Menu"
-      >
+      <Link q:slot="end" href="/menu" class={desktopLink} title="Menu">
         <BookOpen strokeWidth={1} /> MENU
       </Link>
       <Link
         q:slot="end"
         href="/franchise"
-        class={{
-          'lum-btn lum-bg-transparent font-futura hover:text-lum-text lum-btn-p-2 rounded-lum-2 hidden p-2 sm:flex': true,
-        }}
+        class={desktopLink}
         title="Franchise"
       >
         <Store strokeWidth={1} /> FRANCHISE
@@ -65,9 +59,7 @@ export default component$(() => {
         target="_blank"
         data-umami-event="order_online"
         href="https://order.toasttab.com/online/burgers-on-fleek-135-harwood-ave-n-unit-b212"
-        class={{
-          'lum-btn lum-bg-transparent font-futura hover:text-lum-text lum-btn-p-2 rounded-lum-2 hidden p-2 sm:flex': true,
-        }}
+        class={desktopLink}
         title="Order Online"
       >
         <IconInBag /> ORDER
@@ -82,12 +74,14 @@ export default component$(() => {
       >
         <Halal />
       </Link>
-      <div q:slot="end" class="flex gap-2 sm:hidden">
+      <div q:slot="end" class="hidden gap-2 min-[25rem]:flex sm:hidden">
         <ActionButtons strokeWidth={1} />
       </div>
       <div q:slot="end" class="hidden gap-2 sm:flex">
         <ActionButtons />
-        <SocialButtons />
+        <div class="hidden gap-2 lg:flex">
+          <SocialButtons />
+        </div>
       </div>
 
       <Link
@@ -134,7 +128,7 @@ export default component$(() => {
   );
 });
 
-export const SocialButtons = component$(({ big }: any) => {
+export const SocialButtons = component$(({ big }: { big?: boolean }) => {
   return (
     <>
       <a
@@ -174,31 +168,33 @@ export const SocialButtons = component$(({ big }: any) => {
   );
 });
 
-export const ActionButtons = component$(({ big, strokeWidth }: any) => {
-  return (
-    <>
-      <a
-        href="tel:+1 (905) 427 4377"
-        data-umami-event="phone"
-        title="Call us"
-        class={{
-          'lum-btn lum-bg-transparent hover:text-lum-text rounded-lum-2 fill-current p-2': true,
-          'p-4': big,
-        }}
-      >
-        <Phone strokeWidth={strokeWidth} />
-      </a>
-      <a
-        href="https://maps.app.goo.gl/Unrrg3uda7AQQs4DA"
-        data-umami-event="maps"
-        title="Google Maps"
-        class={{
-          'lum-btn lum-bg-transparent hover:text-lum-text rounded-lum-2 fill-current p-2': true,
-          'p-4': big,
-        }}
-      >
-        <MapPin strokeWidth={strokeWidth} />
-      </a>
-    </>
-  );
-});
+export const ActionButtons = component$(
+  ({ big, strokeWidth }: { big?: boolean; strokeWidth?: number }) => {
+    return (
+      <>
+        <a
+          href="tel:+1 (905) 427 4377"
+          data-umami-event="phone"
+          title="Call us"
+          class={{
+            'lum-btn lum-bg-transparent hover:text-lum-text rounded-lum-2 fill-current p-2': true,
+            'p-4': big,
+          }}
+        >
+          <Phone strokeWidth={strokeWidth} />
+        </a>
+        <a
+          href="https://maps.app.goo.gl/Unrrg3uda7AQQs4DA"
+          data-umami-event="maps"
+          title="Google Maps"
+          class={{
+            'lum-btn lum-bg-transparent hover:text-lum-text rounded-lum-2 fill-current p-2': true,
+            'p-4': big,
+          }}
+        >
+          <MapPin strokeWidth={strokeWidth} />
+        </a>
+      </>
+    );
+  }
+);

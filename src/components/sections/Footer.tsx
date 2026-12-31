@@ -10,9 +10,9 @@ export default component$(() => {
   return (
     <footer class="text-lum-text-secondary z-10 mt-20 border-t border-white/10 bg-gray-950/90 px-6 py-16 backdrop-blur-md md:px-12 md:py-24">
       <div class="mx-auto max-w-7xl">
-        <div class="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1.1fr_1.1fr]">
+        <div class="grid grid-cols-1 gap-12 sm:grid-cols-2 xl:grid-cols-[1.8fr_1fr_1.1fr_1.1fr]">
           {/* Brand column */}
-          <div class="flex flex-col items-start sm:col-span-2 lg:col-span-1">
+          <div class="flex flex-col items-start sm:col-span-2 xl:col-span-1">
             <Link
               href="/"
               class="lum-btn lum-btn-p-1 lum-bg-transparent hover:lum-bg-lum-card-bg rounded-lum-1 -ml-3 flex items-center gap-2.5 text-white!"
@@ -46,7 +46,7 @@ export default component$(() => {
             <h4 class="font-futura mb-5 text-base font-bold tracking-widest text-white uppercase md:text-lg">
               Order
             </h4>
-            <div class="-ml-3 flex flex-col items-start gap-1">
+            <div class="-ml-3 flex flex-col items-start gap-1 [&>a]:max-w-full [&>a]:wrap-anywhere [&>a]:whitespace-normal">
               <Link
                 href="/menu"
                 class="lum-btn lum-btn-p-1 lum-bg-transparent hover:lum-bg-lum-card-bg text-lum-text-secondary! rounded-lum-1 text-base md:text-lg"
@@ -76,7 +76,7 @@ export default component$(() => {
             <h4 class="font-futura mb-5 text-base font-bold tracking-widest text-white uppercase md:text-lg">
               Location & Contact
             </h4>
-            <div class="-ml-3 flex flex-col items-start gap-1">
+            <div class="-ml-3 flex flex-col items-start gap-1 [&>a]:max-w-full [&>a]:wrap-anywhere [&>a]:whitespace-normal">
               <a
                 href="https://maps.app.goo.gl/Unrrg3uda7AQQs4DA"
                 target="_blank"
@@ -108,7 +108,7 @@ export default component$(() => {
             <h4 class="font-futura mb-5 text-base font-bold tracking-widest text-white uppercase md:text-lg">
               Company & Inquiries
             </h4>
-            <div class="-ml-3 flex flex-col items-start gap-1">
+            <div class="-ml-3 flex flex-col items-start gap-1 [&>a]:max-w-full [&>a]:wrap-anywhere [&>a]:whitespace-normal">
               <Link
                 href="/franchise"
                 class="lum-btn lum-btn-p-1 lum-bg-transparent hover:lum-bg-lum-card-bg text-burger-300! rounded-lum-1 text-base font-medium md:text-lg"

@@ -4,7 +4,7 @@ import { generateHead } from '~/root';
 
 export default component$(() => {
   return (
-    <section class="mx-auto flex min-h-svh max-w-6xl flex-col items-center justify-center px-6 pt-20 text-center">
+    <section class="mx-auto flex min-h-[calc(100svh-9rem)] max-w-6xl flex-col items-center justify-center px-6 text-center">
       <HalalSection />
     </section>
   );

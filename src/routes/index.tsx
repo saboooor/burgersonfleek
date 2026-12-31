@@ -69,23 +69,23 @@ export default component$(() => {
           type="video/mp4"
         />
       </video>
-      <section class="mx-auto flex min-h-svh max-w-6xl flex-col items-center justify-center gap-4 px-6 pt-20 sm:flex-row">
-        <div class="animate-in fade-in motion-safe:slide-in-from-top-16 flex flex-col items-center gap-4 motion-safe:duration-600">
+      <section class="mx-auto flex min-h-[calc(100svh-9rem)] max-w-6xl flex-col items-center justify-center gap-4 px-4 pb-20 sm:px-6 sm:pb-6 md:flex-row">
+        <div class="animate-in fade-in motion-safe:slide-in-from-top-16 flex min-w-0 flex-col items-center gap-4 motion-safe:duration-600">
           <LogoHorizontal
             size={600}
             height={250}
             id="pc"
-            class="hidden sm:flex"
+            class="hidden h-auto max-w-full md:flex"
           />
           <LogoHorizontal
             size={300}
             height={125}
             id="mobile"
-            class="flex sm:hidden"
+            class="flex h-auto max-w-full md:hidden"
           />
-          <Cutout class="max-w-3/4 drop-shadow-md sm:max-w-150" />
+          <Cutout class="w-3/4 max-w-150 drop-shadow-md md:w-full" />
         </div>
-        <div class="flex flex-col items-center text-center sm:items-start sm:text-left">
+        <div class="flex flex-col items-center text-center md:items-start md:text-left">
           <h1 class="font-futura animate-in fade-in motion-safe:slide-in-from-top-16 text-2xl/6 font-bold! tracking-tighter uppercase motion-safe:duration-700 sm:text-3xl/8 md:text-4xl/10">
             The{' '}
             <span class="from-burger-200 via-burger-400 bg-linear-to-br to-orange-100 bg-clip-text! text-transparent">
@@ -149,7 +149,7 @@ export default component$(() => {
             <OpeningStatus hours={GoogleDetails.value.currentOpeningHours} />
           </div>
 
-          <div class="font-futura flex flex-col items-center gap-1 sm:items-start sm:gap-2">
+          <div class="font-futura flex max-w-full flex-col items-center gap-1 sm:gap-2 md:items-start">
             <Popup
               class={{
                 'animate-in fade-in motion-safe:slide-in-from-top-16 motion-safe:duration-1400': true,
@@ -173,7 +173,7 @@ export default component$(() => {
               </Link>
             </div>
 
-            <div class="text-burger-200 mt-2 flex w-full animate-bounce justify-center">
+            <div class="text-burger-200 mt-2 flex w-full justify-center motion-safe:animate-bounce">
               <a
                 href="#reviews"
                 class="lum-btn lum-bg-transparent p-2"

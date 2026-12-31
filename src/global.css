@@ -73,10 +73,22 @@ html {
   background-repeat: repeat;
   background-size: 60px 60px;
   scroll-padding-top: 10rem;
+  scroll-padding-bottom: 5rem;
+}
+
+@media (max-height: 30rem) {
+  html {
+    scroll-padding-top: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  * {
+    scroll-behavior: smooth;
+  }
 }
 
 * {
-  scroll-behavior: smooth;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
