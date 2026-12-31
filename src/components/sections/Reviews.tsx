@@ -8,9 +8,10 @@ import ChevronDown from 'lucide-icons-qwik/icons/ChevronDown';
 import MapPin from 'lucide-icons-qwik/icons/MapPin';
 import Star from 'lucide-icons-qwik/icons/Star';
 import { GoogleDetailsContext } from '~/routes';
+import type { PlaceReview } from '../GoogleMaps';
 
 export default component$(() => {
-  const GoogleDetails = useContext<any>(GoogleDetailsContext);
+  const GoogleDetails = useContext(GoogleDetailsContext);
 
   return (
     <>
@@ -30,7 +31,7 @@ export default component$(() => {
         </p>
       </div>
       <div class="relative my-10 flex w-full flex-wrap justify-evenly gap-4">
-        {GoogleDetails.value.reviews?.map((review: any, index: number) => (
+        {GoogleDetails.value.reviews?.map((review, index) => (
           <Review review={review} key={index} />
         ))}
       </div>
@@ -38,42 +39,56 @@ export default component$(() => {
   );
 });
 
-const Review = component$(({ review }: { review: any }) => {
+const Review = component$(({ review }: { review: PlaceReview }) => {
   const expanded = useSignal(false);
   const overflowing = useSignal(false);
   const textRef = useSignal<HTMLElement>();
 
-  // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(() => {
+  // oxlint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(({ track, cleanup }) => {
+    if (track(() => expanded.value)) return;
     const el = textRef.value;
-    if (el) {
+    if (!el) return;
+
+    const measure = () => {
       overflowing.value = el.scrollHeight > el.clientHeight + 1;
-    }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    cleanup(() => observer.disconnect());
   });
 
-  if (review.rating < 4) return null;
-
   return (
-    <div
-      key={review.name}
-      class="lum-card relative p-6 text-left backdrop-blur-md"
-    >
+    <div class="lum-card relative max-w-full min-w-0 p-6 text-left wrap-anywhere backdrop-blur-md">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div class="flex flex-1 items-center gap-2">
-          <img
-            src={review.authorAttribution.photoUri}
-            alt={review.authorAttribution.displayName}
-            width={32}
-            height={32}
-          />
+          {review.photo && (
+            <img
+              src={review.photo}
+              class="size-8 shrink-0 rounded-full object-cover text-transparent"
+              alt={review.author}
+              aria-hidden="true"
+              width={32}
+              height={32}
+            />
+          )}
           <p class="text-lum-text text-base font-bold md:text-xl">
-            {review.authorAttribution.displayName}
+            {review.author}
           </p>
         </div>
         <div class="flex">
-          <div class="lum-grad-bg-lum-input-bg rounded-lum-2 flex gap-1 p-2">
-            {[...Array(review.rating)].map((_, i) => (
-              <Star key={i} class="text-lum-accent h-4 w-4 fill-current" />
+          <div
+            role="img"
+            aria-label={`${review.rating} out of 5 stars`}
+            class="lum-grad-bg-lum-input-bg rounded-lum-2 flex gap-1 p-2"
+          >
+            {Array.from({ length: review.rating }, (_, i) => (
+              <Star
+                key={i}
+                aria-hidden="true"
+                class="text-lum-accent h-4 w-4 fill-current"
+              />
             ))}
           </div>
         </div>
@@ -85,24 +100,28 @@ const Review = component$(({ review }: { review: any }) => {
         }}
         ref={textRef}
       >
-        {review.text.text}
+        {review.text}
       </p>
-      <div class="flex items-end justify-between">
+      <div class="flex flex-wrap items-end justify-between gap-1">
         <p class="text-left text-xs text-gray-400 md:text-sm">
-          {review.relativePublishTimeDescription}
+          {review.published}
         </p>
-        <div class="flex gap-1">
-          <a
-            href={review.googleMapsUri}
-            target="_blank"
-            class="lum-btn lum-btn-p-1 rounded-lum-2 lum-bg-transparent text-burger-200/75 text-xs md:text-sm"
-          >
-            <MapPin size={16} />
-            Open in Google Maps
-          </a>
+        <div class="flex flex-wrap gap-1">
+          {review.googleMapsUri && (
+            <a
+              href={review.googleMapsUri}
+              target="_blank"
+              class="lum-btn lum-btn-p-1 rounded-lum-2 lum-bg-transparent text-burger-200/75 text-xs md:text-sm"
+            >
+              <MapPin size={16} />
+              Open in Google Maps
+            </a>
+          )}
           {overflowing.value && (
             <button
               class="lum-btn lum-btn-p-1 rounded-lum-2 lum-bg-transparent text-burger-200/75 cursor-pointer text-xs md:text-sm"
+              type="button"
+              aria-expanded={expanded.value}
               onClick$={() => {
                 expanded.value = !expanded.value;
               }}

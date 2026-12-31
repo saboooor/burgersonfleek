@@ -1,18 +1,77 @@
-import { RequestEventBase } from '@qwik.dev/router';
+import type { RequestEventBase } from '@qwik.dev/router';
+import { parseHours, type OpeningHours } from './openingHours';
 
-// function to fetch place details
-async function fetchPlaceDetails(
-  requestEvent: RequestEventBase,
-  kv: Env['bof']
-) {
-  const { env } = requestEvent;
-  const apiKey = env.get('GOOGLE_MAPS_API_KEY');
-  if (!apiKey) {
-    throw new Error('Google Maps API key not configured');
-  }
+export interface PlaceReview {
+  rating: number;
+  author: string;
+  photo?: string;
+  text: string;
+  published?: string;
+  googleMapsUri?: string;
+}
+
+interface PlaceDetails {
+  currentOpeningHours?: OpeningHours;
+  reviews?: PlaceReview[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function reviewDetails(review: unknown): PlaceReview[] {
+  if (!isRecord(review)) return [];
+  const {
+    rating,
+    authorAttribution,
+    text,
+    relativePublishTimeDescription,
+    googleMapsUri,
+  } = review;
+  if (
+    typeof rating !== 'number' ||
+    !Number.isInteger(rating) ||
+    rating < 4 ||
+    rating > 5 ||
+    !isRecord(authorAttribution) ||
+    typeof authorAttribution.displayName !== 'string' ||
+    !isRecord(text) ||
+    typeof text.text !== 'string' ||
+    !text.text.trim()
+  )
+    return [];
+  return [
+    {
+      rating,
+      author: authorAttribution.displayName,
+      photo:
+        typeof authorAttribution.photoUri === 'string'
+          ? authorAttribution.photoUri
+          : undefined,
+      text: text.text,
+      published:
+        typeof relativePublishTimeDescription === 'string'
+          ? relativePublishTimeDescription
+          : undefined,
+      googleMapsUri:
+        typeof googleMapsUri === 'string' ? googleMapsUri : undefined,
+    },
+  ];
+}
+
+function parseDetails(data: unknown): PlaceDetails | undefined {
+  if (!isRecord(data)) return;
+  const hours = data.currentOpeningHours;
+  return {
+    currentOpeningHours: isRecord(hours) ? parseHours(hours) : undefined,
+    reviews: Array.isArray(data.reviews)
+      ? data.reviews.flatMap(reviewDetails)
+      : undefined,
+  };
+}
+
+async function fetchPlaceDetails(apiKey: string, kv: Env['bof']) {
   const placeId = 'ChIJGwNrpL7f1IkRam5-B2BHkw4';
-
-  // initialize Google Maps Places client
   const url = new URL(`https://places.googleapis.com/v1/places/${placeId}`);
   url.searchParams.set('key', apiKey);
   url.searchParams.set(
@@ -20,72 +79,59 @@ async function fetchPlaceDetails(
     'reviews,userRatingCount,currentOpeningHours,regularOpeningHours'
   );
   const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Places API error: ${res.status} ${res.statusText}`);
+  if (!res.ok) return;
+  const response: unknown = await res.json();
+  const details = parseDetails(response);
+  if (!details) return;
+
+  try {
+    await kv.put('placeDetails', JSON.stringify(response), {
+      expirationTtl: 3600,
+    });
+  } catch {
+    // The response is still useful to this visitor even if it cannot be cached.
+    console.warn('Unable to cache place details');
   }
-
-  const response = await res.json();
-  console.log('Places API response:', response);
-
-  if (!response) {
-    throw new Error('No response from Places API');
-  }
-
-  // cache details in KV with 1 hour expiration
-  console.log('Caching fresh data in KV');
-  await kv.put('placeDetails', JSON.stringify(response), {
-    expirationTtl: 3600,
-  });
-
-  return response;
+  return details;
 }
 
-// endpoint to get place details
-export async function getPlaceDetails(requestEvent: RequestEventBase) {
-  const { env } = requestEvent;
-  const kv = env.get('bof') as unknown as Env['bof'];
-  if (!kv) {
-    console.error('KV namespace not configured');
+export async function getPlaceDetails({
+  env,
+}: RequestEventBase): Promise<PlaceDetails> {
+  const kv = env.get('bof') as unknown as Env['bof'] | undefined;
+  if (!kv) return {};
+
+  let cached: string | null;
+  try {
+    cached = await kv.get('placeDetails');
+  } catch {
+    // Avoid an uncached Places request per visitor during a KV outage.
+    console.warn('Unable to read cached place details');
     return {};
   }
 
-  const placeDetails = await kv.get('placeDetails');
-  let details = placeDetails ? JSON.parse(placeDetails) : null;
-
-  try {
-    if (!details) {
-      console.debug('No cached data, fetching from Places API');
-      details = await fetchPlaceDetails(requestEvent, kv);
-      return details;
+  let details: PlaceDetails | undefined;
+  if (cached) {
+    try {
+      details = parseDetails(JSON.parse(cached));
+    } catch {
+      // A malformed entry can be replaced like any other cache miss.
     }
-
-    const now = Date.now();
-
-    const nextOpenTime = details.currentOpeningHours?.nextOpenTime?.seconds;
-    const pastNextOpenTime = nextOpenTime && Number(nextOpenTime) * 1000 < now;
-
-    const nextCloseTime = details.currentOpeningHours?.nextCloseTime?.seconds;
-    const pastNextCloseTime =
-      nextCloseTime && Number(nextCloseTime) * 1000 < now;
-
-    // serve from cache if data is less than 1 hour old
-    if (!pastNextOpenTime && !pastNextCloseTime) {
-      console.debug('Serving cached data');
-      return details;
+    if (details) {
+      const change = details.currentOpeningHours?.changesAt;
+      if (change === undefined || change > Date.now()) return details;
     }
-    console.debug('Current open/close time has passed');
-
-    // fetch fresh details from Places API
-    details = await fetchPlaceDetails(requestEvent, kv);
-  } catch (error) {
-    // log error and serve stale data if available
-    console.error('Error fetching place details:', error);
-
-    if (!details) return error;
-    return details;
   }
 
-  // send fresh details
-  console.debug('Serving fresh data from Places API.');
-  return details;
+  const apiKey = env.get('GOOGLE_MAPS_API_KEY');
+  if (apiKey) {
+    try {
+      const fresh = await fetchPlaceDetails(apiKey, kv);
+      if (fresh) return fresh;
+    } catch {
+      console.warn('Unable to refresh place details');
+    }
+  }
+
+  return details?.reviews ? { reviews: details.reviews } : {};
 }

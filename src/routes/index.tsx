@@ -20,6 +20,7 @@ import HalalSection from '~/components/sections/Halal';
 import FAQSection from '~/components/sections/FAQ';
 import { generateHead } from '~/root';
 import Popup from '~/components/Popup';
+import OpeningStatus from '~/components/OpeningStatus';
 import { getPlaceDetails } from '~/components/GoogleMaps';
 
 const videos = [
@@ -48,39 +49,6 @@ export default component$(() => {
     video.muted = true;
     video.defaultMuted = true;
     video.volume = 0;
-  });
-
-  const twelveHrs = 12 * 60 * 60 * 1000;
-  const fifteenMins = 15 * 60 * 1000;
-  const nextCloseTime = new Date(
-    new Date(GoogleDetails.value.currentOpeningHours?.nextCloseTime).getTime() -
-      fifteenMins
-  );
-  const nextOpenTime = new Date(
-    GoogleDetails.value.currentOpeningHours?.nextOpenTime
-  );
-  const now = Date.now();
-
-  const closeTime = nextCloseTime.toLocaleTimeString([], {
-    hour: 'numeric',
-    minute: 'numeric',
-    second: undefined,
-    timeZone: 'America/Toronto',
-  });
-
-  const openTimeMoreThanTwelveHrsAway =
-    nextOpenTime.getTime() - now > twelveHrs;
-  const openTime = nextOpenTime.toLocaleTimeString(undefined, {
-    hour: 'numeric',
-    minute: 'numeric',
-    second: undefined,
-    timeZone: 'America/Toronto',
-  });
-  const openDate = nextOpenTime.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'America/Toronto',
   });
 
   return (
@@ -178,37 +146,7 @@ export default component$(() => {
                 <span class="text-lum-accent underline">Order gift cards</span>
               </a>
             </div>
-            <div class="lum-btn lum-btn-p-1 lum-bg-transparent hover:lum-bg-lum-card-bg text-lum-text-secondary! animate-in fade-in motion-safe:slide-in-from-top-16 min-h-13.5 motion-safe:duration-1300">
-              {GoogleDetails.value.currentOpeningHours?.openNow !==
-                undefined && (
-                <div class="*:animate-in *:fade-in *:motion-safe:duration-800">
-                  {nextCloseTime.getTime() < now ||
-                  GoogleDetails.value.currentOpeningHours?.openNow === false ? (
-                    <p class="flex items-center gap-2 font-medium text-red-200/80">
-                      <span class="lum-grad-bg-red-300 h-2 w-2 rounded-full" />
-                      We're closed at the moment.
-                    </p>
-                  ) : (
-                    <p class="flex items-center gap-2 font-medium text-green-200/80">
-                      <span class="lum-grad-bg-green-300 h-2 w-2 rounded-full" />
-                      We're open, come on in!
-                    </p>
-                  )}
-                  {GoogleDetails.value.currentOpeningHours?.openNow && (
-                    <p class="text-lum-text-secondary text-sm">
-                      closing at {closeTime}
-                    </p>
-                  )}
-                  {!GoogleDetails.value.currentOpeningHours?.openNow && (
-                    <p class="text-lum-text-secondary text-sm">
-                      opening{' '}
-                      {openTimeMoreThanTwelveHrsAway && `on ${openDate}`}{' '}
-                      {`at ${openTime}`}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
+            <OpeningStatus hours={GoogleDetails.value.currentOpeningHours} />
           </div>
 
           <div class="font-futura flex flex-col items-center gap-1 sm:items-start sm:gap-2">
